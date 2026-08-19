@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/song.dart';
 import '../providers/app_state.dart';
+import '../utils/permissions.dart';
 
 class MusicScreen extends StatelessWidget {
   const MusicScreen({super.key});
@@ -133,6 +134,20 @@ class _SongTileState extends State<_SongTile> {
   }
 
   Future<void> _playIfAvailable(BuildContext context, Song song) async {
+    // Check permission first
+    final hasPermission = await hasAudioPermission();
+    if (!hasPermission) {
+      final granted = await requestAudioPermission();
+      if (!granted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Storage permission required to play audio')),
+          );
+        }
+        return;
+      }
+    }
+
     if (_fileExists == null) {
       // Still checking, wait a moment
       await Future.delayed(const Duration(milliseconds: 100));
@@ -229,6 +244,19 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: () async {
+                    // Request permission first
+                    final hasPermission = await requestAudioPermission();
+                    if (!hasPermission) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Storage permission required to access audio files'),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+
                     final result = await FilePicker.pickFiles(
                       type: FileType.audio,
                       allowMultiple: false,
