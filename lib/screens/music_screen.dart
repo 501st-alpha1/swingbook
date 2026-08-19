@@ -127,24 +127,47 @@ class _SongTileState extends State<_SongTile> {
             PopupMenuItem(value: 'delete', child: Text('Delete')),
           ],
         ),
-        onTap: () => _showEditSongDialog(context, song),
+        onTap: () => _playIfAvailable(context, song),
       ),
     );
   }
 
+  Future<void> _playIfAvailable(BuildContext context, Song song) async {
+    if (_fileExists == null) {
+      // Still checking, wait a moment
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
+    if (_fileExists == true) {
+      try {
+        await context.read<AppState>().playSong(song);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error playing song: $e')),
+          );
+        }
+      }
+    } else {
+      // File not available, show edit dialog instead
+      _showEditSongDialog(context, song);
+    }
+  }
+
   Widget _buildFileIndicator() {
     if (_fileExists == null) {
-      return SizedBox(
+      return const SizedBox(
         width: 24,
         height: 24,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
     
-    return Icon(
-      _fileExists! ? Icons.music_note : Icons.music_off,
-      color: _fileExists! ? Colors.teal : Colors.grey,
-    );
+    if (_fileExists!) {
+      return const Icon(Icons.play_circle_outline, color: Colors.teal);
+    }
+
+    return Icon(Icons.music_off, color: Colors.grey.shade400);
   }
 }
 

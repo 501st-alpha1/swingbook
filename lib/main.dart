@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/app_state.dart';
+import 'models/song.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/session_screen.dart';
 import 'screens/music_screen.dart';
@@ -51,6 +52,7 @@ class _RootShellState extends State<RootShell> {
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
+    final currentSong = appState.currentSong;
 
     if (appState.loading) {
       return const Scaffold(
@@ -59,7 +61,26 @@ class _RootShellState extends State<RootShell> {
     }
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+      body: Stack(
+        children: [
+          // Main content
+          _screens[_index],
+
+          // Mini player when song is loaded
+          if (currentSong != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 80, // Above bottom nav
+              child: _MiniPlayer(
+                song: currentSong,
+                isPlaying: appState.isPlaying,
+                onToggle: () => appState.togglePlayPause(),
+                onStop: () => appState.stop(),
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
@@ -85,6 +106,76 @@ class _RootShellState extends State<RootShell> {
             label: 'Music',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MiniPlayer extends StatelessWidget {
+  const _MiniPlayer({
+    required this.song,
+    required this.isPlaying,
+    required this.onToggle,
+    required this.onStop,
+  });
+
+  final Song song;
+  final bool isPlaying;
+  final VoidCallback onToggle;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(12),
+      color: isDark ? const Color(0xFF2A3032) : Colors.white,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            // Song info
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    song.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${song.bpm} BPM',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Controls
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                  onPressed: onToggle,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.stop),
+                  onPressed: onStop,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

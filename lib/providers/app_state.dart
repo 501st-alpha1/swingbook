@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../models/move.dart';
 import '../models/song.dart';
@@ -205,5 +206,75 @@ class AppState extends ChangeNotifier {
     final student = _students.firstWhere((s) => s.id == studentId);
     final newBpm = Map<Role, int>.from(student.bpm)..[role] = bpm;
     await updateStudent(student.copyWith(bpm: newBpm));
+  }
+
+  // Audio player
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  Song? _currentSong;
+  bool _isPlaying = false;
+
+  Song? get currentSong => _currentSong;
+  bool get isPlaying => _isPlaying;
+  AudioPlayer get audioPlayer => _audioPlayer;
+
+  AppState() {
+    // Listen to player state changes
+    _audioPlayer.playerStateStream.listen((state) {
+      _isPlaying = state.playing;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Audio playback
+  // ---------------------------------------------------------------------------
+
+  Future<void> playSong(Song song) async {
+    try {
+      // Check if file exists
+      if (!await song.fileExists) {
+        throw Exception('Song file not found');
+      }
+
+      _currentSong = song;
+      notifyListeners();
+
+      await _audioPlayer.setFilePath(song.filePath);
+      await _audioPlayer.play();
+    } catch (e) {
+      _currentSong = null;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> pause() async {
+    await _audioPlayer.pause();
+  }
+
+  Future<void> resume() async {
+    if (_currentSong != null) {
+      await _audioPlayer.play();
+    }
+  }
+
+  Future<void> togglePlayPause() async {
+    if (_isPlaying) {
+      await pause();
+    } else {
+      await resume();
+    }
+  }
+
+  Future<void> stop() async {
+    await _audioPlayer.stop();
+    _currentSong = null;
+    notifyListeners();
   }
 }
