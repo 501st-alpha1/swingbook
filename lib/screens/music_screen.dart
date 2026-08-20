@@ -280,7 +280,10 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
 
                     // Use SAF to pick file
                     final saf = Saf();
-                    final file = await saf.pickFile(mimeTypes: ['audio/*']);
+                    final file = await saf.pickFile(
+                      mimeTypes: ['audio/*'],
+                      persistablePermission: true,
+                    );
 
                     if (file != null && context.mounted) {
                       setState(() {
