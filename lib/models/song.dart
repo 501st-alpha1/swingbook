@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:saf/saf.dart';
 
 class Song {
   final String id;
@@ -15,8 +16,15 @@ class Song {
     this.notes,
   });
 
-  /// Check if the song file exists at the stored path
+  /// Check if the song file exists/accessible
   Future<bool> get fileExists async {
+    if (filePath.startsWith('content://')) {
+      // For content URIs, check via SAF
+      final saf = Saf();
+      final doc = await saf.stat(filePath);
+      return doc != null;
+    }
+    // Traditional file path
     try {
       return await File(filePath).exists();
     } catch (e) {

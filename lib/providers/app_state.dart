@@ -237,15 +237,17 @@ class AppState extends ChangeNotifier {
 
   Future<void> playSong(Song song) async {
     try {
-      // Check if file exists
-      if (!await song.fileExists) {
-        throw Exception('Song file not found');
+      // Verify access
+      final exists = await song.fileExists;
+      if (!exists) {
+        throw Exception('Song file not accessible');
       }
 
       _currentSong = song;
       notifyListeners();
 
-      await _audioPlayer.setFilePath(song.filePath);
+      // just_audio handles both file paths and content:// URIs
+      await _audioPlayer.setAudioSource(AudioSource.uri(Uri.parse(song.filePath)));
       await _audioPlayer.play();
     } catch (e) {
       _currentSong = null;

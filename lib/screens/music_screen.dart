@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
+import 'package:saf/saf.dart';
 
 import '../models/song.dart';
 import '../providers/app_state.dart';
@@ -257,17 +258,16 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                       return;
                     }
 
-                    final result = await FilePicker.pickFiles(
-                      type: FileType.audio,
-                      allowMultiple: false,
-                    );
-                    if (result != null && result.isNotEmpty) {
+                    // Use SAF to pick file
+                    final saf = Saf();
+                    final file = await saf.pickFile(mimeTypes: ['audio/*']);
+
+                    if (file != null && context.mounted) {
                       setState(() {
-                        pathController.text = result.first.path ?? '';
-                        // Auto-fill name from filename if empty
-                        if (nameController.text.isEmpty && result.first.name.isNotEmpty) {
-                          final name = result.first.name.replaceAll(RegExp(r'\.[^.]+$'), '');
-                          nameController.text = name;
+                        // Store the content:// URI directly - just_audio can play this!
+                        pathController.text = file.uri;
+                        if (nameController.text.isEmpty) {
+                          nameController.text = file.name.replaceAll(RegExp(r'\.[^.]+$'), '');
                         }
                       });
                     }
