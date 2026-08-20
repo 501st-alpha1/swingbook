@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -85,9 +86,29 @@ class _SongTileState extends State<_SongTile> {
   }
 
   Future<void> _checkFileExists() async {
-    final exists = await widget.song.fileExists;
-    if (mounted) {
-      setState(() => _fileExists = exists);
+    try {
+      if (widget.song.filePath.startsWith('content://')) {
+        // For content URIs, check via SAF with timeout
+        final saf = Saf();
+        final doc = await saf.stat(widget.song.filePath).timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => null,
+        );
+        if (mounted) {
+          setState(() => _fileExists = doc != null);
+        }
+      } else {
+        // Traditional file path
+        final exists = await widget.song.fileExists;
+        if (mounted) {
+          setState(() => _fileExists = exists);
+        }
+      }
+    } catch (e) {
+      // Permission denied or other error
+      if (mounted) {
+        setState(() => _fileExists = false);
+      }
     }
   }
 
