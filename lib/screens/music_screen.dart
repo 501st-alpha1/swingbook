@@ -86,11 +86,17 @@ class _SongTileState extends State<_SongTile> {
   }
 
   Future<void> _checkFileExists() async {
+    if (widget.song.filePath == null) {
+      if (mounted) {
+        setState(() => _fileExists = false);
+      }
+    }
+
     try {
-      if (widget.song.filePath.startsWith('content://')) {
+      if (widget.song.filePath!.startsWith('content://')) {
         // For content URIs, check via SAF with timeout
         final saf = Saf();
-        final doc = await saf.stat(widget.song.filePath).timeout(
+        final doc = await saf.stat(widget.song.filePath!).timeout(
           const Duration(seconds: 2),
           onTimeout: () => null,
         );
@@ -125,6 +131,13 @@ class _SongTileState extends State<_SongTile> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${song.bpm} BPM'),
+            if (song.artist != null)
+            Text(
+              song.artist!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.grey.shade500,
+              ),
+            ),
             if (song.notes != null && song.notes!.isNotEmpty)
               Text(
                 song.notes!,
@@ -155,6 +168,12 @@ class _SongTileState extends State<_SongTile> {
   }
 
   Future<void> _playIfAvailable(BuildContext context, Song song) async {
+    if (song.filePath == null) {
+      // No file yet, just open edit
+      _showEditSongDialog(context, song);
+      return;
+    }
+
     // Check permission first
     final hasPermission = await hasAudioPermission();
     if (!hasPermission) {
@@ -217,6 +236,7 @@ void _showEditSongDialog(BuildContext context, Song song) {
 
 void _showSongDialog(BuildContext context, {Song? existing}) {
   final nameController = TextEditingController(text: existing?.name ?? '');
+  final artistController = TextEditingController(text: existing?.artist ?? '');
   final pathController = TextEditingController(text: existing?.filePath ?? '');
   final notesController = TextEditingController(text: existing?.notes ?? '');
   var bpm = existing?.bpm ?? 120;
@@ -250,6 +270,17 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 16),
+
+            TextField(
+              controller: artistController,
+              decoration: const InputDecoration(
+                labelText: 'Artist (optional)',
+                border: OutlineInputBorder(),
+              ),
+              textCapitalization: TextCapitalization.words,
+            ),
+            const SizedBox(height: 16),
+
             Row(
               children: [
                 Expanded(
@@ -371,14 +402,17 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
             FilledButton(
               onPressed: () {
                 final name = nameController.text.trim();
-                final path = pathController.text.trim();
-                if (name.isEmpty || path.isEmpty) return;
+                if (name.isEmpty) return;
 
+                final path = pathController.text.trim();
+                final artist = artistController.text.trim();
                 final notes = notesController.text.trim();
+
                 final song = Song(
                   id: existing?.id ?? const Uuid().v4(),
                   name: name,
-                  filePath: path,
+                  filePath: path.isEmpty ? null : path,
+                  artist: artist.isEmpty ? null : artist,
                   bpm: bpm,
                   notes: notes.isEmpty ? null : notes,
                 );
