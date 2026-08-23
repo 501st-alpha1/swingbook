@@ -226,6 +226,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> _initAudio() async {
     try {
+      print('Initializing audio...');
+
       // Initialize background audio
       await JustAudioBackground.init(
         androidNotificationChannelId: 'com.example.swingbook.audio',
@@ -233,8 +235,12 @@ class AppState extends ChangeNotifier {
         androidNotificationOngoing: true,
       );
 
+      print('JustAudioBackground initialized');
+
       _audioPlayer = AudioPlayer();
       _audioInitialized = true;
+
+      print('AudioPlayer created successfully');
 
       // Listen to player state changes
       _audioPlayer!.playerStateStream.listen((state) {
@@ -243,8 +249,9 @@ class AppState extends ChangeNotifier {
       });
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('Audio initialization error: $e');
+      print(stackTrace);
     }
   }
 
@@ -259,10 +266,15 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> playSong(Song song) async {
+    print('playSong called, initialized: $_audioInitialized');
+
     // Wait for initialization if needed
     if (!_audioInitialized) {
+      print('Waiting for audio initialization...');
       await _initAudio();
     }
+
+    print('After init, player: $_audioPlayer');
 
     if (_audioPlayer == null) {
       throw Exception('Audio player not available');
