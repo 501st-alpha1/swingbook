@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:audio_session/audio_session.dart';
 
 import '../models/move.dart';
 import '../models/song.dart';
@@ -234,32 +235,29 @@ class AppState extends ChangeNotifier {
     try {
       print('Initializing audio...');
 
-      // Initialize background audio
+      // 1. Configure audio session for background playback
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+
+      // 2. Initialize background service
       await JustAudioBackground.init(
         androidNotificationChannelId: 'com.example.swingbook.audio',
         androidNotificationChannelName: 'SwingBook Music',
         androidNotificationOngoing: true,
+        androidShowNotificationBadge: true,
       );
 
-      print('JustAudioBackground initialized');
-    } catch (e) {
-      // Already initialized or other error - log but continue
-      print('JustAudioBackground init warning: $e');
-    }
-
-    // Create player regardless of init result
-    try {
+      // 3. Create player AFTER init completes
       _audioPlayer = AudioPlayer();
-      _audioInitialized = true;
-
       print('AudioPlayer created successfully');
 
-      // Listen to player state changes
+      // 4. Listen to state changes
       _audioPlayer!.playerStateStream.listen((state) {
         _isPlaying = state.playing;
         notifyListeners();
       });
 
+      _audioInitialized = true;
       notifyListeners();
       print('Audio player created successfully');
     } catch (e, stackTrace) {
@@ -284,15 +282,14 @@ class AppState extends ChangeNotifier {
     print('playSong called, initialized: $_audioInitialized');
 
     // Wait for initialization if needed
-    if (!_audioInitialized) {
-      print('Waiting for audio initialization...');
-      await _initAudio();
+    while (_audioInitializing) {
+      await Future.delayed(const Duration(milliseconds: 50));
     }
 
     print('After init, player: $_audioPlayer');
 
-    if (_audioPlayer == null) {
-      throw Exception('Audio player not available');
+    if (!_audioInitialized || _audioPlayer == null) {
+      throw Exception('Audio not initialized');
     }
 
     try {
@@ -317,7 +314,7 @@ class AppState extends ChangeNotifier {
         album: 'SwingBook',
       );
 
-      late AudioSource source;
+      final AudioSource source;
       if (song.filePath!.startsWith('content://')) {
         source = AudioSource.uri(
           Uri.parse(song.filePath!),
