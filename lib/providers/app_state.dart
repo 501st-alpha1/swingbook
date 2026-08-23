@@ -214,6 +214,7 @@ class AppState extends ChangeNotifier {
   Song? _currentSong;
   bool _isPlaying = false;
   bool _audioInitialized = false;
+  bool _audioInitializing = false;
 
   Song? get currentSong => _currentSong;
   bool get isPlaying => _isPlaying;
@@ -225,6 +226,11 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _initAudio() async {
+    // Prevent multiple simultaneous initializations
+    if (_audioInitialized || _audioInitializing) return;
+
+    _audioInitializing = true;
+
     try {
       print('Initializing audio...');
 
@@ -252,6 +258,8 @@ class AppState extends ChangeNotifier {
     } catch (e, stackTrace) {
       print('Audio initialization error: $e');
       print(stackTrace);
+    } finally {
+      _audioInitializing = false;
     }
   }
 
