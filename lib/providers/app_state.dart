@@ -242,7 +242,13 @@ class AppState extends ChangeNotifier {
       );
 
       print('JustAudioBackground initialized');
+    } catch (e) {
+      // Already initialized or other error - log but continue
+      print('JustAudioBackground init warning: $e');
+    }
 
+    // Create player regardless of init result
+    try {
       _audioPlayer = AudioPlayer();
       _audioInitialized = true;
 
@@ -255,6 +261,7 @@ class AppState extends ChangeNotifier {
       });
 
       notifyListeners();
+      print('Audio player created successfully');
     } catch (e, stackTrace) {
       print('Audio initialization error: $e');
       print(stackTrace);
