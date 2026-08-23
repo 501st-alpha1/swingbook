@@ -210,38 +210,47 @@ class AppState extends ChangeNotifier {
   }
 
   // Audio player
-  late final AudioPlayer _audioPlayer;
+  AudioPlayer? _audioPlayer;
   Song? _currentSong;
   bool _isPlaying = false;
+  bool _audioInitialized = false;
 
   Song? get currentSong => _currentSong;
   bool get isPlaying => _isPlaying;
-  AudioPlayer get audioPlayer => _audioPlayer;
+  AudioPlayer? get audioPlayer => _audioPlayer;
+  bool get isAudioInitialized => _audioInitialized;
 
   AppState() {
     _initAudio();
   }
 
   Future<void> _initAudio() async {
-    // Initialize background audio
-    await JustAudioBackground.init(
-      androidNotificationChannelId: 'com.example.swingbook.audio',
-      androidNotificationChannelName: 'SwingBook Music',
-      androidNotificationOngoing: true,
-    );
+    try {
+      // Initialize background audio
+      await JustAudioBackground.init(
+        androidNotificationChannelId: 'com.example.swingbook.audio',
+        androidNotificationChannelName: 'SwingBook Music',
+        androidNotificationOngoing: true,
+      );
 
-    _audioPlayer = AudioPlayer();
+      _audioPlayer = AudioPlayer();
+      _audioInitialized = true;
 
-    // Listen to player state changes
-    _audioPlayer.playerStateStream.listen((state) {
-      _isPlaying = state.playing;
+      // Listen to player state changes
+      _audioPlayer!.playerStateStream.listen((state) {
+        _isPlaying = state.playing;
+        notifyListeners();
+      });
+
       notifyListeners();
-    });
+    } catch (e) {
+      print('Audio initialization error: $e');
+    }
   }
 
   @override
   void dispose() {
-    _audioPlayer.dispose();
+    _audioPlayer?.dispose();
     super.dispose();
   }
 
@@ -250,6 +259,15 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> playSong(Song song) async {
+    // Wait for initialization if needed
+    if (!_audioInitialized) {
+      await _initAudio();
+    }
+
+    if (_audioPlayer == null) {
+      throw Exception('Audio player not available');
+    }
+
     try {
       if (song.filePath == null) {
         throw Exception('No audio file for this song');
@@ -285,8 +303,8 @@ class AppState extends ChangeNotifier {
         );
       }
 
-      await _audioPlayer.setAudioSource(source);
-      await _audioPlayer.play();
+      await _audioPlayer!.setAudioSource(source);
+      await _audioPlayer!.play();
     } catch (e) {
       _currentSong = null;
       notifyListeners();
@@ -295,12 +313,14 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> pause() async {
-    await _audioPlayer.pause();
+    if (_audioPlayer != null) {
+      await _audioPlayer!.pause();
+    }
   }
 
   Future<void> resume() async {
-    if (_currentSong != null) {
-      await _audioPlayer.play();
+    if (_audioPlayer != null && _currentSong != null) {
+      await _audioPlayer!.play();
     }
   }
 
@@ -313,7 +333,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> stop() async {
-    await _audioPlayer.stop();
+    if (_audioPlayer != null) {
+      await _audioPlayer!.stop();
+    }
     _currentSong = null;
     notifyListeners();
   }
