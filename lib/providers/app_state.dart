@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import '../models/move.dart';
 import '../models/song.dart';
@@ -209,7 +210,7 @@ class AppState extends ChangeNotifier {
   }
 
   // Audio player
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  late final AudioPlayer _audioPlayer;
   Song? _currentSong;
   bool _isPlaying = false;
 
@@ -218,6 +219,19 @@ class AppState extends ChangeNotifier {
   AudioPlayer get audioPlayer => _audioPlayer;
 
   AppState() {
+    _initAudio();
+  }
+
+  Future<void> _initAudio() async {
+    // Initialize background audio
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.example.swingbook.audio',
+      androidNotificationChannelName: 'SwingBook Music',
+      androidNotificationOngoing: true,
+    );
+
+    _audioPlayer = AudioPlayer();
+
     // Listen to player state changes
     _audioPlayer.playerStateStream.listen((state) {
       _isPlaying = state.playing;
@@ -250,8 +264,28 @@ class AppState extends ChangeNotifier {
       _currentSong = song;
       notifyListeners();
 
-      // just_audio handles both file paths and content:// URIs
-      await _audioPlayer.setAudioSource(AudioSource.uri(Uri.parse(song.filePath)));
+      // Create media item for background playback
+      final mediaItem = MediaItem(
+        id: song.id,
+        title: song.name,
+        artist: song.artist ?? 'Unknown Artist',
+        album: 'SwingBook',
+      );
+
+      late AudioSource source;
+      if (song.filePath!.startsWith('content://')) {
+        source = AudioSource.uri(
+          Uri.parse(song.filePath!),
+          tag: mediaItem,
+        );
+      } else {
+        source = AudioSource.file(
+          File(song.filePath!),
+          tag: mediaItem,
+        );
+      }
+
+      await _audioPlayer.setAudioSource(source);
       await _audioPlayer.play();
     } catch (e) {
       _currentSong = null;

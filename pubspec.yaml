@@ -39,6 +39,8 @@ dependencies:
   permission_handler: ^11.3.0
   device_info_plus: ^13.0.0
   saf: ^2.1.0
+  audio_service: ^0.18.13
+  just_audio_background: ^0.0.1-beta.10
 
 dev_dependencies:
   flutter_test:
