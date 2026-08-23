@@ -298,7 +298,7 @@ class AppState extends ChangeNotifier {
         );
       } else {
         source = AudioSource.file(
-          File(song.filePath!),
+          song.filePath!,
           tag: mediaItem,
         );
       }
