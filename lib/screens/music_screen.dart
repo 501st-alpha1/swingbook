@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:saf/saf.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 
 import '../models/song.dart';
 import '../providers/app_state.dart';
@@ -168,6 +170,21 @@ class _SongTileState extends State<_SongTile> {
   }
 
   Future<void> _playIfAvailable(BuildContext context, Song song) async {
+    // Request notification permission on Android 13+ before playing
+    if (Platform.isAndroid) {
+      final androidInfo = await DeviceInfoPlugin().androidInfo;
+      if (androidInfo.version.sdkInt >= 33) {
+        final status = await Permission.notification.request();
+        if (status.isDenied && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Notification permission needed for background playback'),
+            ),
+          );
+        }
+      }
+    }
+
     if (song.filePath == null) {
       // No file yet, just open edit
       _showEditSongDialog(context, song);
