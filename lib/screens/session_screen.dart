@@ -19,24 +19,10 @@ class SessionScreen extends StatefulWidget {
 }
 
 class _SessionScreenState extends State<SessionScreen> {
-  // studentId -> set of roles they're playing for this session
-  final Map<String, Set<Role>> _sessionRoles = {};
-  bool _pickingAttendees = true;
-
-  // ids of currently-enabled filters from allMoveFilters
-  final Set<String> _activeFilterIds = {};
-
-  // id of the active sort from allSessionSorts
-  String _activeSortId = defaultSessionSortId;
-
   // In-memory session exposure deltas: studentId -> moveId -> net delta
   // for this session. Persisted to disk via AppState but only tracked
   // in memory here so it resets when the attendee picker resets.
   final Map<String, Map<String, int>> _sessionExposureDeltas = {};
-
-  // In-memory teach queue: move ids queued for this session
-  final Set<String> _queuedMoveIds = {};
-  bool _queueFilterActive = false;
 
   void _recordExposureDelta(String moveId, List<String> studentIds, int delta) {
     setState(() {
@@ -47,60 +33,38 @@ class _SessionScreenState extends State<SessionScreen> {
     });
   }
 
-  void _toggleQueue(String moveId) {
-    setState(() {
-      if (_queuedMoveIds.contains(moveId)) {
-        _queuedMoveIds.remove(moveId);
-        // Auto-disable the queue filter when the last move is dequeued
-        if (_queuedMoveIds.isEmpty) _queueFilterActive = false;
-      } else {
-        _queuedMoveIds.add(moveId);
-      }
-    });
-  }
-
-  bool get _hasAttendees => _sessionRoles.values.any((roles) => roles.isNotEmpty);
-
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
+    final sessionActive = appState.sessionActive;
+    final sessionAttendees = appState.sessionAttendees;
 
-    if (_pickingAttendees) {
+    // Show attendee picker if no active session
+    if (!sessionActive) {
       return _AttendeePicker(
         students: appState.students.where((s) => !s.isArchived).toList(),
-        sessionRoles: _sessionRoles,
-        onToggleRole: (id, role) => setState(() {
-          final roles = _sessionRoles.putIfAbsent(id, () => {});
-          if (roles.contains(role)) {
-            roles.remove(role);
-            if (roles.isEmpty) _sessionRoles.remove(id);
-          } else {
-            roles.add(role);
-          }
-        }),
-        onStart: _hasAttendees ? () => setState(() => _pickingAttendees = false) : null,
+        sessionRoles: sessionAttendees,
+        onToggleRole: (id, role) => appState.toggleSessionAttendee(id, role),
+        onStart: sessionAttendees.isNotEmpty
+            ? () => appState.startSession(Map.from(sessionAttendees))
+            : null,
       );
     }
 
+    // Show active session grid
     return _SessionGrid(
-      sessionRoles: _sessionRoles,
-      onEditAttendees: () => setState(() => _pickingAttendees = true),
-      activeFilterIds: _activeFilterIds,
-      onToggleFilter: (id) => setState(() {
-        if (_activeFilterIds.contains(id)) {
-          _activeFilterIds.remove(id);
-        } else {
-          _activeFilterIds.add(id);
-        }
-      }),
-      activeSortId: _activeSortId,
-      onSortChanged: (id) => setState(() => _activeSortId = id),
+      sessionRoles: sessionAttendees,
+      onEditAttendees: () => appState.endSession(),
+      activeFilterIds: appState.activeFilterIds,
+      onToggleFilter: appState.toggleFilter,
+      activeSortId: appState.activeSortId,
+      onSortChanged: appState.setActiveSortId,
       sessionExposureDeltas: _sessionExposureDeltas,
       onExposureAdjusted: _recordExposureDelta,
-      queuedMoveIds: _queuedMoveIds,
-      queueFilterActive: _queueFilterActive,
-      onToggleQueue: _toggleQueue,
-      onToggleQueueFilter: (active) => setState(() => _queueFilterActive = active),
+      queuedMoveIds: appState.queuedMoveIds,
+      queueFilterActive: appState.queueFilterActive,
+      onToggleQueue: appState.toggleQueueMove,
+      onToggleQueueFilter: appState.setQueueFilterActive,
     );
   }
 }

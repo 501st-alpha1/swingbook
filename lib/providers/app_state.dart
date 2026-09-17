@@ -7,6 +7,7 @@ import '../models/move.dart';
 import '../models/song.dart';
 import '../models/student.dart';
 import '../services/storage_service.dart';
+import '../utils/move_session_sort.dart';
 
 class AppState extends ChangeNotifier {
   List<Move> _catalog = [];
@@ -20,6 +21,23 @@ class AppState extends ChangeNotifier {
   List<Song> get songs => List.unmodifiable(_songs);
   bool get loading => _loading;
 
+  // Session state (persists across tab switches)
+  bool _sessionActive = false;
+  bool _queueFilterActive = false;
+  // studentId -> set of roles they're playing for this session
+  Map<String, Set<Role>> _sessionAttendees = {};
+  // In-memory teach queue: move ids queued for this session
+  Set<String> _queuedMoveIds = {};
+  String _activeSortId = defaultSessionSortId;
+  Set<String> _activeFilterIds = {};
+
+  bool get sessionActive => _sessionActive;
+  bool get queueFilterActive => _queueFilterActive;
+  Map<String, Set<Role>> get sessionAttendees => Map.unmodifiable(_sessionAttendees);
+  Set<String> get queuedMoveIds => Set.unmodifiable(_queuedMoveIds);
+  String get activeSortId => _activeSortId;
+  Set<String> get activeFilterIds => Set.unmodifiable(_activeFilterIds);
+
   Future<void> load() async {
     _loading = true;
     notifyListeners();
@@ -29,6 +47,72 @@ class AppState extends ChangeNotifier {
     _songs = await StorageService.instance.loadSongs();
 
     _loading = false;
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Session management
+  // ---------------------------------------------------------------------------
+  // Start a new session
+  void startSession(Map<String, Set<Role>> attendees) {
+    _sessionActive = true;
+    _sessionAttendees = attendees;
+    _queuedMoveIds = {};
+    notifyListeners();
+  }
+
+  // End the current session
+  void endSession() {
+    _sessionActive = false;
+    _sessionAttendees = {};
+    _queuedMoveIds = {};
+    notifyListeners();
+  }
+
+  // Toggle attendee role
+  void toggleSessionAttendee(String studentId, Role role) {
+    final roles = _sessionAttendees.putIfAbsent(studentId, () => {});
+    if (roles.contains(role)) {
+      roles.remove(role);
+      if (roles.isEmpty) _sessionAttendees.remove(studentId);
+    } else {
+      roles.add(role);
+    }
+    notifyListeners();
+  }
+
+  // Queue management
+  void toggleQueueMove(String moveId) {
+    if (_queuedMoveIds.contains(moveId)) {
+      _queuedMoveIds.remove(moveId);
+    } else {
+      _queuedMoveIds.add(moveId);
+    }
+    notifyListeners();
+  }
+
+  void setQueueFilterActive(bool active) {
+    _queueFilterActive = active;
+    notifyListeners();
+  }
+
+  void toggleQueueFilter() {
+    _queueFilterActive = !_queueFilterActive;
+    notifyListeners();
+  }
+
+  // Sort/filter
+  void setActiveSortId(String id) {
+    _activeSortId = id;
+    notifyListeners();
+  }
+
+  void toggleFilter(String filterId) {
+    if (_activeFilterIds.contains(filterId)) {
+      _activeFilterIds.remove(filterId);
+    } else {
+      _activeFilterIds.add(filterId);
+    }
     notifyListeners();
   }
 
