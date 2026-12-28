@@ -25,7 +25,8 @@ class SessionSort {
 
   /// Compares two moves given the current section's [attendees] and [role].
   /// Returns negative/zero/positive like [Comparator].
-  final int Function(Move a, Move b, List<Student> attendees, Role role) comparator;
+  final int Function(Move a, Move b, List<Student> attendees, Role role)
+  comparator;
 }
 
 /// The default sort — difficulty → type → name — with no attendee context
@@ -50,7 +51,8 @@ final List<SessionSort> allSessionSorts = [
     id: 'level_asc',
     label: 'Level (lowest first)',
     comparator: (a, b, attendees, role) {
-      final diff = _minLevel(a, attendees, role) - _minLevel(b, attendees, role);
+      final diff =
+          _minLevel(a, attendees, role) - _minLevel(b, attendees, role);
       return diff != 0 ? diff : _defaultCompare(a, b);
     },
   ),
@@ -58,7 +60,8 @@ final List<SessionSort> allSessionSorts = [
     id: 'exposure_asc',
     label: 'Exposure count (lowest first)',
     comparator: (a, b, attendees, role) {
-      final diff = _minExposures(a, attendees, role) - _minExposures(b, attendees, role);
+      final diff =
+          _minExposures(a, attendees, role) - _minExposures(b, attendees, role);
       return diff != 0 ? diff : _defaultCompare(a, b);
     },
   ),
@@ -66,7 +69,8 @@ final List<SessionSort> allSessionSorts = [
     id: 'practice_asc',
     label: 'Practice count (lowest first)',
     comparator: (a, b, attendees, role) {
-      final diff = _minPractice(a, attendees, role) - _minPractice(b, attendees, role);
+      final diff =
+          _minPractice(a, attendees, role) - _minPractice(b, attendees, role);
       return diff != 0 ? diff : _defaultCompare(a, b);
     },
   ),
@@ -109,19 +113,24 @@ int _defaultCompare(Move a, Move b) {
   return sortedMoves([a, b]).first == a ? -1 : 1;
 }
 
-int _minLevel(Move move, List<Student> attendees, Role role) =>
-    attendees.map((s) => s.progressFor(move.id, role).level.index).reduce((a, b) => a < b ? a : b);
+int _minLevel(Move move, List<Student> attendees, Role role) => attendees
+    .map((s) => s.progressFor(move.id, role).level.index)
+    .reduce((a, b) => a < b ? a : b);
 
-int _minExposures(Move move, List<Student> attendees, Role role) =>
-    attendees.map((s) => s.progressFor(move.id, role).exposures).reduce((a, b) => a < b ? a : b);
+int _minExposures(Move move, List<Student> attendees, Role role) => attendees
+    .map((s) => s.progressFor(move.id, role).exposures)
+    .reduce((a, b) => a < b ? a : b);
 
-int _minPractice(Move move, List<Student> attendees, Role role) =>
-    attendees.map((s) => s.progressFor(move.id, role).practiceCount).reduce((a, b) => a < b ? a : b);
+int _minPractice(Move move, List<Student> attendees, Role role) => attendees
+    .map((s) => s.progressFor(move.id, role).practiceCount)
+    .reduce((a, b) => a < b ? a : b);
 
 /// Returns the lexicographically minimum ISO date string across attendees,
 /// or null if any attendee has never practiced (null sorts first = oldest).
 String? _minLastPracticed(Move move, List<Student> attendees, Role role) {
-  final dates = attendees.map((s) => s.progressFor(move.id, role).lastPracticed).toList();
+  final dates = attendees
+      .map((s) => s.progressFor(move.id, role).lastPracticed)
+      .toList();
   if (dates.any((d) => d == null)) return null;
   return dates.cast<String>().reduce((a, b) => a.compareTo(b) < 0 ? a : b);
 }

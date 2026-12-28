@@ -17,6 +17,7 @@ class StudentDetailScreen extends StatefulWidget {
   });
 
   final String studentId;
+
   /// In-memory session exposure deltas for the current session, if any.
   /// Keyed studentId -> moveId -> net delta. Defaults to empty when
   /// accessed outside a session (e.g. from the Students tab).
@@ -32,7 +33,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final student = appState.students.where((s) => s.id == widget.studentId).firstOrNull;
+    final student = appState.students
+        .where((s) => s.id == widget.studentId)
+        .firstOrNull;
 
     if (student == null) {
       return Scaffold(
@@ -41,8 +44,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
       );
     }
 
-    final visibleRoles = (_roleFilter != null ? [_roleFilter!] : student.roles.toList())
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final visibleRoles =
+        (_roleFilter != null ? [_roleFilter!] : student.roles.toList())
+          ..sort((a, b) => a.name.compareTo(b.name));
 
     return Scaffold(
       appBar: AppBar(
@@ -58,14 +62,19 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
       body: Column(
         children: [
           _BpmSection(student: student, roles: visibleRoles),
-          if (student.roles.length > 1) _RoleFilterBar(
-            roles: student.roles,
-            selected: _roleFilter,
-            onChanged: (r) => setState(() => _roleFilter = r),
-          ),
+          if (student.roles.length > 1)
+            _RoleFilterBar(
+              roles: student.roles,
+              selected: _roleFilter,
+              onChanged: (r) => setState(() => _roleFilter = r),
+            ),
           const Divider(height: 1),
           Expanded(
-            child: _MovesList(student: student, visibleRoles: visibleRoles, sessionExposureDeltas: widget.sessionExposureDeltas),
+            child: _MovesList(
+              student: student,
+              visibleRoles: visibleRoles,
+              sessionExposureDeltas: widget.sessionExposureDeltas,
+            ),
           ),
         ],
       ),
@@ -111,9 +120,9 @@ class _BpmSection extends StatelessWidget {
                 Text(
                   bpm != null ? '$bpm' : 'Not set',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: iconColor,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: iconColor,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.edit, size: 14, color: Colors.grey),
@@ -127,7 +136,9 @@ class _BpmSection extends StatelessWidget {
 }
 
 void _editBpm(BuildContext context, Student student, Role role) {
-  final controller = TextEditingController(text: student.bpm[role]?.toString() ?? '');
+  final controller = TextEditingController(
+    text: student.bpm[role]?.toString() ?? '',
+  );
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -139,7 +150,10 @@ void _editBpm(BuildContext context, Student student, Role role) {
         decoration: const InputDecoration(labelText: 'BPM'),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: () {
             final value = int.tryParse(controller.text.trim());
@@ -156,7 +170,11 @@ void _editBpm(BuildContext context, Student student, Role role) {
 }
 
 class _RoleFilterBar extends StatelessWidget {
-  const _RoleFilterBar({required this.roles, required this.selected, required this.onChanged});
+  const _RoleFilterBar({
+    required this.roles,
+    required this.selected,
+    required this.onChanged,
+  });
 
   final Set<Role> roles;
   final Role? selected;
@@ -174,11 +192,13 @@ class _RoleFilterBar extends StatelessWidget {
             selected: selected == null,
             onSelected: (_) => onChanged(null),
           ),
-          ...roles.map((r) => ChoiceChip(
-                label: Text(r == Role.lead ? 'Lead' : 'Follow'),
-                selected: selected == r,
-                onSelected: (_) => onChanged(r),
-              )),
+          ...roles.map(
+            (r) => ChoiceChip(
+              label: Text(r == Role.lead ? 'Lead' : 'Follow'),
+              selected: selected == r,
+              onSelected: (_) => onChanged(r),
+            ),
+          ),
         ],
       ),
     );
@@ -186,7 +206,11 @@ class _RoleFilterBar extends StatelessWidget {
 }
 
 class _MovesList extends StatelessWidget {
-  const _MovesList({required this.student, required this.visibleRoles, required this.sessionExposureDeltas});
+  const _MovesList({
+    required this.student,
+    required this.visibleRoles,
+    required this.sessionExposureDeltas,
+  });
 
   final Student student;
   final List<Role> visibleRoles;
@@ -243,7 +267,8 @@ class _MoveRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             InkWell(
-              onTap: () => showMovePopup(context, move, const <String, Set<Role>>{}),
+              onTap: () =>
+                  showMovePopup(context, move, const <String, Set<Role>>{}),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -251,7 +276,10 @@ class _MoveRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(move.name, style: Theme.of(context).textTheme.titleSmall),
+                        Text(
+                          move.name,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                         if (move.hasDescription)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
@@ -259,7 +287,8 @@ class _MoveRow extends StatelessWidget {
                               move.description!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
                                     color: Colors.grey.shade500,
                                     fontStyle: FontStyle.italic,
                                   ),
@@ -268,14 +297,19 @@ class _MoveRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(Icons.info_outline, size: 14, color: Colors.grey.shade500),
+                  Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: Colors.grey.shade500,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 8),
             ...roles.map((role) {
               final progress = student.progressFor(move.id, role);
-              final sessionDelta = sessionExposureDeltas[student.id]?[move.id] ?? 0;
+              final sessionDelta =
+                  sessionExposureDeltas[student.id]?[move.id] ?? 0;
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
@@ -288,7 +322,8 @@ class _MoveRow extends StatelessWidget {
                           width: 56,
                           child: Text(
                             role == Role.lead ? 'Lead' : 'Follow',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Colors.grey.shade600),
                           ),
                         ),
                         Expanded(
@@ -311,9 +346,13 @@ class _MoveRow extends StatelessWidget {
                         lastDate: progress.lastExposure,
                         nullDateLabel: 'unknown',
                         sessionDelta: sessionDelta,
-                        onAdjust: (delta) => context
-                            .read<AppState>()
-                            .adjustExposureForStudent(student.id, move.id, role, delta),
+                        onAdjust: (delta) =>
+                            context.read<AppState>().adjustExposureForStudent(
+                              student.id,
+                              move.id,
+                              role,
+                              delta,
+                            ),
                         canDecrement: progress.exposures > 0,
                       ),
                     ),
@@ -324,10 +363,15 @@ class _MoveRow extends StatelessWidget {
                         label: 'Practiced',
                         count: progress.practiceCount,
                         lastDate: progress.lastPracticed,
-                        nullDateLabel: null, // no date yet is normal, don't say "unknown"
-                        onAdjust: (delta) => context
-                            .read<AppState>()
-                            .adjustPracticeCount(student.id, move.id, role, delta),
+                        nullDateLabel:
+                            null, // no date yet is normal, don't say "unknown"
+                        onAdjust: (delta) =>
+                            context.read<AppState>().adjustPracticeCount(
+                              student.id,
+                              move.id,
+                              role,
+                              delta,
+                            ),
                         canDecrement: progress.practiceCount > 0,
                       ),
                     ),
@@ -385,12 +429,18 @@ class _CounterRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
-              color: sessionDelta > 0 ? AppTheme.gold.withValues(alpha: 0.85) : Colors.red.shade400,
+              color: sessionDelta > 0
+                  ? AppTheme.gold.withValues(alpha: 0.85)
+                  : Colors.red.shade400,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               sessionDelta > 0 ? '+$sessionDelta' : '$sessionDelta',
-              style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontSize: 9,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -398,9 +448,9 @@ class _CounterRow extends StatelessWidget {
           Text(
             '  ·  $dateText',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade500,
-                  fontStyle: FontStyle.italic,
-                ),
+              color: Colors.grey.shade500,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
         const Spacer(),
@@ -420,7 +470,11 @@ class _CounterRow extends StatelessWidget {
 }
 
 class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.tooltip, required this.onPressed});
+  const _StepperButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
   final IconData icon;
   final String tooltip;
@@ -448,8 +502,12 @@ class _LevelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
-    final unselectedBg = isDark ? const Color(0xFF2A3032) : Colors.grey.shade100;
-    final unselectedBorder = isDark ? const Color(0xFF3A4144) : Colors.grey.shade300;
+    final unselectedBg = isDark
+        ? const Color(0xFF2A3032)
+        : Colors.grey.shade100;
+    final unselectedBorder = isDark
+        ? const Color(0xFF3A4144)
+        : Colors.grey.shade300;
     final unselectedText = isDark ? Colors.grey.shade500 : Colors.grey.shade500;
 
     return Row(
@@ -554,8 +612,8 @@ void _showEditStudent(BuildContext context, Student student) {
                 final name = nameController.text.trim();
                 if (name.isEmpty || roles.isEmpty) return;
                 ctx.read<AppState>().updateStudent(
-                      student.copyWith(name: name, roles: roles),
-                    );
+                  student.copyWith(name: name, roles: roles),
+                );
                 Navigator.pop(ctx);
               },
               child: const Text('Save changes'),
@@ -578,9 +636,14 @@ void _confirmDeleteStudent(BuildContext context, Student student) {
     context: context,
     builder: (dialogCtx) => AlertDialog(
       title: const Text('Delete student?'),
-      content: Text('This permanently removes ${student.name} and all their progress data.'),
+      content: Text(
+        'This permanently removes ${student.name} and all their progress data.',
+      ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogCtx),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: () {
             dialogCtx.read<AppState>().deleteStudent(student.id);

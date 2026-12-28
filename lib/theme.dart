@@ -103,7 +103,10 @@ class AppTheme {
   /// Color for a proficiency level, used in grid cells and chips.
   /// Pass the current [Brightness] (e.g. `Theme.of(context).brightness`)
   /// so cell colors stay legible in both light and dark mode.
-  static Color levelColor(int levelIndex, [Brightness brightness = Brightness.light]) {
+  static Color levelColor(
+    int levelIndex, [
+    Brightness brightness = Brightness.light,
+  ]) {
     final isDark = brightness == Brightness.dark;
     final baseTeal = isDark ? tealDark : teal;
     final baseGold = isDark ? goldDark : gold;

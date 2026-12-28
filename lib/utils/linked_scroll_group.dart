@@ -24,7 +24,10 @@ class LinkedScrollGroup {
   /// The caller owns the returned controller and must dispose it (which
   /// also removes it from this group).
   ScrollController addAndGet() {
-    final controller = _LinkedScrollController(this, initialScrollOffset: _offset);
+    final controller = _LinkedScrollController(
+      this,
+      initialScrollOffset: _offset,
+    );
     _members.add(controller);
     return controller;
   }
@@ -49,7 +52,7 @@ class LinkedScrollGroup {
 
 class _LinkedScrollController extends ScrollController {
   _LinkedScrollController(this._group, {required double initialScrollOffset})
-      : super(initialScrollOffset: initialScrollOffset) {
+    : super(initialScrollOffset: initialScrollOffset) {
     addListener(_handleSelfChanged);
   }
 

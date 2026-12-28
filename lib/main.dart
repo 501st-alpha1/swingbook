@@ -55,9 +55,7 @@ class _RootShellState extends State<RootShell> {
     final currentSong = appState.currentSong;
 
     if (appState.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -168,10 +166,7 @@ class _MiniPlayer extends StatelessWidget {
                   icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
                   onPressed: onToggle,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.stop),
-                  onPressed: onStop,
-                ),
+                IconButton(icon: const Icon(Icons.stop), onPressed: onStop),
               ],
             ),
           ],

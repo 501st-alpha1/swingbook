@@ -77,8 +77,12 @@ class _MoveTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: ListTile(
         title: Text(move.name),
-        subtitle: Text('${_typeLabel(move.type)} · ${_difficultyLabel(move.difficulty)}${_roleLabel(move.applicableTo)}'),
-        onTap: move.hasDescription ? () => showMovePopup(context, move, const <String, Set<Role>>{}) : null,
+        subtitle: Text(
+          '${_typeLabel(move.type)} · ${_difficultyLabel(move.difficulty)}${_roleLabel(move.applicableTo)}',
+        ),
+        onTap: move.hasDescription
+            ? () => showMovePopup(context, move, const <String, Set<Role>>{})
+            : null,
         leading: move.hasDescription
             ? Icon(Icons.notes, size: 20, color: Colors.grey.shade500)
             : null,
@@ -103,16 +107,16 @@ class _MoveTile extends StatelessWidget {
 String _typeLabel(MoveType type) => type.label;
 
 String _difficultyLabel(Difficulty d) => switch (d) {
-      Difficulty.beginner => 'Beginner',
-      Difficulty.intermediate => 'Intermediate',
-      Difficulty.advanced => 'Advanced',
-    };
+  Difficulty.beginner => 'Beginner',
+  Difficulty.intermediate => 'Intermediate',
+  Difficulty.advanced => 'Advanced',
+};
 
 String _roleLabel(Role? role) => switch (role) {
-      null => '',
-      Role.lead => ' · Lead only',
-      Role.follow => ' · Follow only',
-    };
+  null => '',
+  Role.lead => ' · Lead only',
+  Role.follow => ' · Follow only',
+};
 
 void _confirmDelete(BuildContext context, Move move) {
   showDialog(
@@ -167,7 +171,9 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.existing?.name ?? '');
-    _descriptionController = TextEditingController(text: widget.existing?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: widget.existing?.description ?? '',
+    );
     _type = widget.existing?.type ?? MoveType.push;
     _difficulty = widget.existing?.difficulty ?? Difficulty.beginner;
     _applicableTo = widget.existing?.applicableTo;
@@ -185,7 +191,9 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
     if (suggestion.isEmpty) return;
     setState(() {
       _nameController.text = suggestion;
-      _nameController.selection = TextSelection.collapsed(offset: suggestion.length);
+      _nameController.selection = TextSelection.collapsed(
+        offset: suggestion.length,
+      );
     });
   }
 
@@ -197,24 +205,28 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
     final appState = context.read<AppState>();
     if (widget.existing == null) {
       final id = _slugify(name);
-      appState.addMove(Move(
-        id: id,
-        name: name,
-        type: _type,
-        difficulty: _difficulty,
-        description: description.isEmpty ? null : description,
-        applicableTo: _applicableTo,
-      ));
+      appState.addMove(
+        Move(
+          id: id,
+          name: name,
+          type: _type,
+          difficulty: _difficulty,
+          description: description.isEmpty ? null : description,
+          applicableTo: _applicableTo,
+        ),
+      );
     } else {
-      appState.updateMove(widget.existing!.copyWith(
-        name: name,
-        type: _type,
-        difficulty: _difficulty,
-        description: description.isEmpty ? null : description,
-        clearDescription: description.isEmpty,
-        applicableTo: _applicableTo,
-        clearApplicableTo: _applicableTo == null,
-      ));
+      appState.updateMove(
+        widget.existing!.copyWith(
+          name: name,
+          type: _type,
+          difficulty: _difficulty,
+          description: description.isEmpty ? null : description,
+          clearDescription: description.isEmpty,
+          applicableTo: _applicableTo,
+          clearApplicableTo: _applicableTo == null,
+        ),
+      );
     }
     Navigator.pop(context);
   }
@@ -253,7 +265,8 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
             controller: _descriptionController,
             decoration: const InputDecoration(
               labelText: 'Description (optional)',
-              hintText: 'For moves without one settled name — e.g. step-by-step reminder',
+              hintText:
+                  'For moves without one settled name — e.g. step-by-step reminder',
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
@@ -276,7 +289,9 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
               border: OutlineInputBorder(),
             ),
             items: MoveType.values
-                .map((t) => DropdownMenuItem(value: t, child: Text(_typeLabel(t))))
+                .map(
+                  (t) => DropdownMenuItem(value: t, child: Text(_typeLabel(t))),
+                )
                 .toList(),
             onChanged: (v) => setState(() => _type = v ?? _type),
           ),
@@ -288,7 +303,12 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
               border: OutlineInputBorder(),
             ),
             items: Difficulty.values
-                .map((d) => DropdownMenuItem(value: d, child: Text(_difficultyLabel(d))))
+                .map(
+                  (d) => DropdownMenuItem(
+                    value: d,
+                    child: Text(_difficultyLabel(d)),
+                  ),
+                )
                 .toList(),
             onChanged: (v) => setState(() => _difficulty = v ?? _difficulty),
           ),
@@ -301,7 +321,10 @@ class _MoveEditorSheetState extends State<_MoveEditorSheet> {
               border: OutlineInputBorder(),
             ),
             items: const [
-              DropdownMenuItem(value: null, child: Text('Both lead and follow')),
+              DropdownMenuItem(
+                value: null,
+                child: Text('Both lead and follow'),
+              ),
               DropdownMenuItem(value: Role.lead, child: Text('Lead only')),
               DropdownMenuItem(value: Role.follow, child: Text('Follow only')),
             ],
@@ -326,6 +349,8 @@ String _slugify(String name) {
       .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
       .replaceAll(RegExp(r'\s+'), '_');
   // Append a short suffix to reduce collision risk between similarly named moves.
-  final suffix = DateTime.now().millisecondsSinceEpoch.toRadixString(36).substring(6);
+  final suffix = DateTime.now().millisecondsSinceEpoch
+      .toRadixString(36)
+      .substring(6);
   return '${base}_$suffix';
 }

@@ -42,9 +42,7 @@ class StorageService {
     final raw = await _catalogFile.readAsString();
     final json = jsonDecode(raw) as Map<String, dynamic>;
     final list = json['moves'] as List<dynamic>? ?? [];
-    return list
-        .map((e) => Move.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return list.map((e) => Move.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<void> saveCatalog(List<Move> moves) async {
@@ -102,9 +100,11 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString('songs');
     if (jsonString == null) return [];
-    
+
     final jsonList = jsonDecode(jsonString) as List<dynamic>;
-    return jsonList.map((j) => Song.fromJson(j as Map<String, dynamic>)).toList();
+    return jsonList
+        .map((j) => Song.fromJson(j as Map<String, dynamic>))
+        .toList();
   }
 
   Future<void> saveSongs(List<Song> songs) async {

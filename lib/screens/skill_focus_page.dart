@@ -28,7 +28,8 @@ class SkillFocusPage extends StatelessWidget {
   // In-memory session exposure deltas: studentId -> moveId -> net delta.
   final Map<String, Map<String, int>> sessionExposureDeltas;
   // Called whenever exposure is adjusted here, so the grid badge stays live.
-  final void Function(String moveId, List<String> studentIds, int delta)? onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)?
+  onExposureAdjusted;
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +53,7 @@ class SkillFocusPage extends StatelessWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(move.name),
-        leading: const BackButton(),
-      ),
+      appBar: AppBar(title: Text(move.name), leading: const BackButton()),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -77,7 +75,8 @@ class SkillFocusPage extends StatelessWidget {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, i) {
                       final (student, role) = entries[i];
-                      final sessionDelta = sessionExposureDeltas[student.id]?[move.id] ?? 0;
+                      final sessionDelta =
+                          sessionExposureDeltas[student.id]?[move.id] ?? 0;
                       return _AttendeeRow(
                         student: student,
                         role: role,
@@ -107,10 +106,7 @@ class _DescriptionBanner extends StatelessWidget {
           ? AppTheme.tealDark.withValues(alpha: 0.15)
           : AppTheme.teal.withValues(alpha: 0.06),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Text(
-        description,
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
+      child: Text(description, style: Theme.of(context).textTheme.bodyMedium),
     );
   }
 }
@@ -130,15 +126,24 @@ class _ExposureBar extends StatelessWidget {
   final Move move;
   final Map<String, Set<Role>> sessionRoles;
   final Map<String, Student> students;
-  final void Function(String moveId, List<String> studentIds, int delta)? onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)?
+  onExposureAdjusted;
 
   void _adjust(BuildContext context, int delta) {
     final appState = context.read<AppState>();
     // Adjust per-role since AppState.adjustExposures is role-scoped.
-    final leadIds = sessionRoles.entries.where((e) => e.value.contains(Role.lead)).map((e) => e.key).toList();
-    final followIds = sessionRoles.entries.where((e) => e.value.contains(Role.follow)).map((e) => e.key).toList();
-    if (leadIds.isNotEmpty) appState.adjustExposures(move.id, Role.lead, leadIds, delta);
-    if (followIds.isNotEmpty) appState.adjustExposures(move.id, Role.follow, followIds, delta);
+    final leadIds = sessionRoles.entries
+        .where((e) => e.value.contains(Role.lead))
+        .map((e) => e.key)
+        .toList();
+    final followIds = sessionRoles.entries
+        .where((e) => e.value.contains(Role.follow))
+        .map((e) => e.key)
+        .toList();
+    if (leadIds.isNotEmpty)
+      appState.adjustExposures(move.id, Role.lead, leadIds, delta);
+    if (followIds.isNotEmpty)
+      appState.adjustExposures(move.id, Role.follow, followIds, delta);
     // Notify the session screen so grid badges update.
     final allIds = sessionRoles.keys.toList();
     onExposureAdjusted?.call(move.id, allIds, delta);
@@ -150,13 +155,18 @@ class _ExposureBar extends StatelessWidget {
     final teal = isDark ? AppTheme.tealDark : AppTheme.teal;
 
     return Container(
-      color: isDark ? AppTheme.tealDark.withValues(alpha: 0.08) : AppTheme.teal.withValues(alpha: 0.04),
+      color: isDark
+          ? AppTheme.tealDark.withValues(alpha: 0.08)
+          : AppTheme.teal.withValues(alpha: 0.04),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
           Icon(Icons.repeat, size: 18, color: teal),
           const SizedBox(width: 8),
-          Text('Exposures (all):', style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            'Exposures (all):',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.remove_circle_outline, size: 22),
@@ -197,7 +207,9 @@ class _AttendeeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     // Re-read the student from state so the row reflects live updates.
-    final live = appState.students.where((s) => s.id == student.id).firstOrNull ?? student;
+    final live =
+        appState.students.where((s) => s.id == student.id).firstOrNull ??
+        student;
     final progress = live.progressFor(move.id, role);
 
     return Padding(
@@ -210,7 +222,10 @@ class _AttendeeRow extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Text(live.name, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      live.name,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     const SizedBox(width: 8),
                     _RoleBadge(role: role),
                   ],
@@ -221,14 +236,21 @@ class _AttendeeRow extends StatelessWidget {
                 children: [
                   Text(
                     'exp: ${progress.exposures}×',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey.shade500),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey.shade500,
+                    ),
                   ),
                   if (sessionDelta != 0) ...[
                     const SizedBox(width: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
-                        color: sessionDelta > 0 ? AppTheme.gold.withValues(alpha: 0.85) : Colors.red.shade400,
+                        color: sessionDelta > 0
+                            ? AppTheme.gold.withValues(alpha: 0.85)
+                            : Colors.red.shade400,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -251,8 +273,9 @@ class _AttendeeRow extends StatelessWidget {
               Expanded(
                 child: _PracticeStepper(
                   progress: progress,
-                  onAdjust: (delta) => context.read<AppState>().adjustPracticeCount(
-                        live.id, move.id, role, delta),
+                  onAdjust: (delta) => context
+                      .read<AppState>()
+                      .adjustPracticeCount(live.id, move.id, role, delta),
                 ),
               ),
             ],
@@ -260,7 +283,12 @@ class _AttendeeRow extends StatelessWidget {
           const SizedBox(height: 8),
           _LevelSelector(
             level: progress.level,
-            onChanged: (level) => context.read<AppState>().setLevel(live.id, move.id, role, level),
+            onChanged: (level) => context.read<AppState>().setLevel(
+              live.id,
+              move.id,
+              role,
+              level,
+            ),
           ),
         ],
       ),
@@ -292,9 +320,9 @@ class _PracticeStepper extends StatelessWidget {
           Text(
             '  ·  last ${formatShortDate(progress.lastPracticed!)}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade500,
-                  fontStyle: FontStyle.italic,
-                ),
+              color: Colors.grey.shade500,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
         const Spacer(),
@@ -350,8 +378,12 @@ class _LevelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
-    final unselectedBg = isDark ? const Color(0xFF2A3032) : Colors.grey.shade100;
-    final unselectedBorder = isDark ? const Color(0xFF3A4144) : Colors.grey.shade300;
+    final unselectedBg = isDark
+        ? const Color(0xFF2A3032)
+        : Colors.grey.shade100;
+    final unselectedBorder = isDark
+        ? const Color(0xFF3A4144)
+        : Colors.grey.shade300;
 
     return Row(
       children: ProficiencyLevel.values.map((l) {
@@ -380,7 +412,9 @@ class _LevelSelector extends StatelessWidget {
                     l.shortLabel,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: isSelected ? selectedText : Colors.grey.shade500,
                     ),
                   ),
@@ -389,7 +423,9 @@ class _LevelSelector extends StatelessWidget {
                       l.label,
                       style: TextStyle(
                         fontSize: 9,
-                        color: isSelected ? selectedText.withValues(alpha: 0.8) : Colors.grey.shade400,
+                        color: isSelected
+                            ? selectedText.withValues(alpha: 0.8)
+                            : Colors.grey.shade400,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),

@@ -98,10 +98,9 @@ class _SongTileState extends State<_SongTile> {
       if (widget.song.filePath!.startsWith('content://')) {
         // For content URIs, check via SAF with timeout
         final saf = Saf();
-        final doc = await saf.stat(widget.song.filePath!).timeout(
-          const Duration(seconds: 2),
-          onTimeout: () => null,
-        );
+        final doc = await saf
+            .stat(widget.song.filePath!)
+            .timeout(const Duration(seconds: 2), onTimeout: () => null);
         if (mounted) {
           setState(() => _fileExists = doc != null);
         }
@@ -123,7 +122,7 @@ class _SongTileState extends State<_SongTile> {
   @override
   Widget build(BuildContext context) {
     final song = widget.song;
-    
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: ListTile(
@@ -134,20 +133,20 @@ class _SongTileState extends State<_SongTile> {
           children: [
             Text('${song.bpm} BPM'),
             if (song.artist != null)
-            Text(
-              song.artist!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey.shade500,
+              Text(
+                song.artist!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade500),
               ),
-            ),
             if (song.notes != null && song.notes!.isNotEmpty)
               Text(
                 song.notes!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey.shade500,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade500),
               ),
           ],
         ),
@@ -178,7 +177,9 @@ class _SongTileState extends State<_SongTile> {
         if (status.isDenied && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Notification permission needed for background playback'),
+              content: Text(
+                'Notification permission needed for background playback',
+              ),
             ),
           );
         }
@@ -198,7 +199,9 @@ class _SongTileState extends State<_SongTile> {
       if (!granted) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Storage permission required to play audio')),
+            const SnackBar(
+              content: Text('Storage permission required to play audio'),
+            ),
           );
         }
         return;
@@ -215,9 +218,9 @@ class _SongTileState extends State<_SongTile> {
         await context.read<AppState>().playSong(song);
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error playing song: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error playing song: $e')));
         }
       }
     } else {
@@ -234,7 +237,7 @@ class _SongTileState extends State<_SongTile> {
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
-    
+
     if (_fileExists!) {
       return const Icon(Icons.play_circle_outline, color: Colors.teal);
     }
@@ -319,7 +322,9 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Storage permission required to access audio files'),
+                            content: Text(
+                              'Storage permission required to access audio files',
+                            ),
                           ),
                         );
                       }
@@ -338,7 +343,10 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                         // Store the content:// URI directly - just_audio can play this!
                         pathController.text = file.uri;
                         if (nameController.text.isEmpty) {
-                          nameController.text = file.name.replaceAll(RegExp(r'\.[^.]+$'), '');
+                          nameController.text = file.name.replaceAll(
+                            RegExp(r'\.[^.]+$'),
+                            '',
+                          );
                         }
                       });
                     }
@@ -357,13 +365,15 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                   children: [
                     _BpmButton(
                       label: '-5',
-                      onPressed: () => setState(() => bpm = (bpm - 5).clamp(60, 300)),
+                      onPressed: () =>
+                          setState(() => bpm = (bpm - 5).clamp(60, 300)),
                     ),
                     const SizedBox(height: 4),
                     _BpmButton(
                       label: '-1',
                       small: true,
-                      onPressed: () => setState(() => bpm = (bpm - 1).clamp(60, 300)),
+                      onPressed: () =>
+                          setState(() => bpm = (bpm - 1).clamp(60, 300)),
                     ),
                   ],
                 ),
@@ -394,13 +404,15 @@ void _showSongDialog(BuildContext context, {Song? existing}) {
                   children: [
                     _BpmButton(
                       label: '+5',
-                      onPressed: () => setState(() => bpm = (bpm + 5).clamp(60, 300)),
+                      onPressed: () =>
+                          setState(() => bpm = (bpm + 5).clamp(60, 300)),
                     ),
                     const SizedBox(height: 4),
                     _BpmButton(
                       label: '+1',
                       small: true,
-                      onPressed: () => setState(() => bpm = (bpm + 1).clamp(60, 300)),
+                      onPressed: () =>
+                          setState(() => bpm = (bpm + 1).clamp(60, 300)),
                     ),
                   ],
                 ),
@@ -477,9 +489,9 @@ void _confirmDelete(BuildContext context, Song song) {
 
 class _BpmButton extends StatelessWidget {
   const _BpmButton({
-      required this.label,
-      required this.onPressed,
-      this.small = false,
+    required this.label,
+    required this.onPressed,
+    this.small = false,
   });
 
   final String label;

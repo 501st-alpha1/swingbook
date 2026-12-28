@@ -28,7 +28,10 @@ String suggestShortName(String description) {
 
   if (segments.isEmpty) return trimmed;
 
-  final shortened = segments.map(_shortenSegment).where((s) => s.isNotEmpty).toList();
+  final shortened = segments
+      .map(_shortenSegment)
+      .where((s) => s.isNotEmpty)
+      .toList();
   return shortened.join('→');
 }
 
@@ -36,12 +39,7 @@ String suggestShortName(String description) {
 /// letter, since the symbol reads more clearly in a compressed initialism
 /// (e.g. "to" -> "2" rather than "T", which could be mistaken for a real
 /// initial). Checked as whole words only, case-insensitive.
-const _wordSubstitutions = {
-  'to': '2',
-  'into': '2',
-  'for': '4',
-  'and': '&',
-};
+const _wordSubstitutions = {'to': '2', 'into': '2', 'for': '4', 'and': '&'};
 
 /// Words dropped entirely rather than contributing a letter or symbol —
 /// articles carry no identifying information even as an initial.
@@ -57,20 +55,19 @@ const _droppedWords = {'a', 'an', 'the'};
 const _leadingStripWords = {'to', 'into', 'and', 'then', 'back'};
 
 String _shortenSegment(String segment) {
-  var words = segment
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
+  var words = segment.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
 
   // Strip leading connector words one at a time (e.g. "back into x" sheds
   // both "back" and "into" if both are leading), but never strip the last
   // remaining word, so a segment that's just "back" on its own still
   // produces something rather than being emptied out.
-  while (words.length > 1 && _leadingStripWords.contains(words.first.toLowerCase())) {
+  while (words.length > 1 &&
+      _leadingStripWords.contains(words.first.toLowerCase())) {
     words = words.skip(1).toList();
   }
   // Strip a leading article too, same rule.
-  while (words.length > 1 && _droppedWords.contains(words.first.toLowerCase())) {
+  while (words.length > 1 &&
+      _droppedWords.contains(words.first.toLowerCase())) {
     words = words.skip(1).toList();
   }
 

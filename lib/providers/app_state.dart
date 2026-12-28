@@ -35,7 +35,8 @@ class AppState extends ChangeNotifier {
 
   bool get sessionActive => _sessionActive;
   bool get queueFilterActive => _queueFilterActive;
-  Map<String, Set<Role>> get sessionAttendees => Map.unmodifiable(_sessionAttendees);
+  Map<String, Set<Role>> get sessionAttendees =>
+      Map.unmodifiable(_sessionAttendees);
   Set<String> get queuedMoveIds => Set.unmodifiable(_queuedMoveIds);
   String get activeSortId => _activeSortId;
   Set<String> get activeFilterIds => Set.unmodifiable(_activeFilterIds);
@@ -123,16 +124,14 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> addSong(Song song) async {
-    _songs = [..._songs, song]
-      ..sort((a, b) => a.bpm.compareTo(b.bpm));
+    _songs = [..._songs, song]..sort((a, b) => a.bpm.compareTo(b.bpm));
     await StorageService.instance.saveSongs(_songs);
     notifyListeners();
   }
 
   Future<void> updateSong(Song song) async {
-    _songs = [
-      for (final s in _songs) s.id == song.id ? song : s,
-    ]..sort((a, b) => a.bpm.compareTo(b.bpm));
+    _songs = [for (final s in _songs) s.id == song.id ? song : s]
+      ..sort((a, b) => a.bpm.compareTo(b.bpm));
     await StorageService.instance.saveSongs(_songs);
     notifyListeners();
   }
@@ -154,9 +153,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> updateMove(Move move) async {
-    _catalog = [
-      for (final m in _catalog) m.id == move.id ? move : m,
-    ];
+    _catalog = [for (final m in _catalog) m.id == move.id ? move : m];
     await StorageService.instance.saveCatalog(_catalog);
     notifyListeners();
   }
@@ -179,9 +176,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> updateStudent(Student student) async {
-    _students = [
-      for (final s in _students) s.id == student.id ? student : s,
-    ]..sort((a, b) => a.name.compareTo(b.name));
+    _students = [for (final s in _students) s.id == student.id ? student : s]
+      ..sort((a, b) => a.name.compareTo(b.name));
     await StorageService.instance.saveStudent(student);
     notifyListeners();
   }
@@ -194,7 +190,10 @@ class AppState extends ChangeNotifier {
 
   /// Archives or unarchives a student. Archived students are hidden from
   /// the active list and session attendee picker but retain all their data.
-  Future<void> setStudentArchived(String studentId, {required bool archived}) async {
+  Future<void> setStudentArchived(
+    String studentId, {
+    required bool archived,
+  }) async {
     final student = _students.firstWhere((s) => s.id == studentId);
     await updateStudent(student.copyWith(isArchived: archived));
   }
@@ -218,7 +217,9 @@ class AppState extends ChangeNotifier {
     for (final student in _students) {
       if (!studentIds.contains(student.id)) continue;
       final movesMap = Map<String, Map<Role, MoveProgress>>.from(
-        student.moves.map((k, v) => MapEntry(k, Map<Role, MoveProgress>.from(v))),
+        student.moves.map(
+          (k, v) => MapEntry(k, Map<Role, MoveProgress>.from(v)),
+        ),
       );
       final roleMap = movesMap[moveId] ?? {};
       final current = roleMap[role] ?? const MoveProgress();
@@ -242,8 +243,7 @@ class AppState extends ChangeNotifier {
     String moveId,
     Role role,
     int delta,
-  ) =>
-      adjustExposures(moveId, role, [studentId], delta);
+  ) => adjustExposures(moveId, role, [studentId], delta);
 
   /// Adjust practice count for a single student+move+role by [delta],
   /// clamped at 0. On increment, auto-stamps today's date as [lastPracticed].
@@ -261,7 +261,10 @@ class AppState extends ChangeNotifier {
     final roleMap = movesMap[moveId] ?? {};
     final current = roleMap[role] ?? const MoveProgress();
     final newCount = (current.practiceCount + delta).clamp(0, 1 << 30);
-    final today = DateTime.now().toIso8601String().substring(0, 10); // yyyy-MM-dd
+    final today = DateTime.now().toIso8601String().substring(
+      0,
+      10,
+    ); // yyyy-MM-dd
     roleMap[role] = current.copyWith(
       practiceCount: newCount,
       lastPracticed: newCount > 0 && delta > 0 ? today : null,
@@ -426,15 +429,9 @@ class AppState extends ChangeNotifier {
 
       final AudioSource source;
       if (song.filePath!.startsWith('content://')) {
-        source = AudioSource.uri(
-          Uri.parse(song.filePath!),
-          tag: mediaItem,
-        );
+        source = AudioSource.uri(Uri.parse(song.filePath!), tag: mediaItem);
       } else {
-        source = AudioSource.file(
-          song.filePath!,
-          tag: mediaItem,
-        );
+        source = AudioSource.file(song.filePath!, tag: mediaItem);
       }
 
       await _audioPlayer!.setAudioSource(source);

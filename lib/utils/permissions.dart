@@ -7,7 +7,7 @@ Future<bool> requestAudioPermission() async {
   if (Platform.isAndroid) {
     final androidInfo = await DeviceInfoPlugin().androidInfo;
     final sdkInt = androidInfo.version.sdkInt;
-    
+
     // Android 13+ (API 33+) uses granular media permissions
     if (sdkInt >= 33) {
       final status = await Permission.audio.request();
@@ -18,7 +18,7 @@ Future<bool> requestAudioPermission() async {
       return status.isGranted;
     }
   }
-  
+
   // iOS or other platforms
   return true;
 }
@@ -27,7 +27,7 @@ Future<bool> hasAudioPermission() async {
   if (Platform.isAndroid) {
     final androidInfo = await DeviceInfoPlugin().androidInfo;
     final sdkInt = androidInfo.version.sdkInt;
-    
+
     if (sdkInt >= 33) {
       return await Permission.audio.isGranted;
     } else {

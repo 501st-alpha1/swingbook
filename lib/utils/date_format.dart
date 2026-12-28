@@ -3,8 +3,20 @@
 String formatShortDate(String isoDate) {
   final parts = isoDate.split('-');
   if (parts.length != 3) return isoDate;
-  const months = ['Jan','Feb','Mar','Apr','May','Jun',
-                   'Jul','Aug','Sep','Oct','Nov','Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   final month = int.tryParse(parts[1]);
   if (month == null || month < 1 || month > 12) return isoDate;
   return '${months[month - 1]} ${int.parse(parts[2])}, ${parts[0]}';

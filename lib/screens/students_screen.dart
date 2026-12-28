@@ -31,10 +31,15 @@ class _StudentsScreenState extends State<StudentsScreen> {
               children: [
                 if (active.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     child: Text(
                       'No active students.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade500),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.grey.shade500,
+                      ),
                     ),
                   )
                 else
@@ -43,18 +48,24 @@ class _StudentsScreenState extends State<StudentsScreen> {
                   InkWell(
                     onTap: () => setState(() => _showArchived = !_showArchived),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Icon(
-                            _showArchived ? Icons.expand_less : Icons.expand_more,
+                            _showArchived
+                                ? Icons.expand_less
+                                : Icons.expand_more,
                             size: 18,
                             color: Colors.grey.shade500,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Archived (${archived.length})',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
                                   color: Colors.grey.shade500,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -64,7 +75,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     ),
                   ),
                   if (_showArchived)
-                    ...archived.map((s) => _StudentTile(student: s, isArchived: true)),
+                    ...archived.map(
+                      (s) => _StudentTile(student: s, isArchived: true),
+                    ),
                 ],
               ],
             ),
@@ -89,7 +102,10 @@ class _EmptyStudents extends StatelessWidget {
           children: [
             Icon(Icons.people_outline, size: 48, color: Colors.grey.shade400),
             const SizedBox(height: 16),
-            Text('No students yet', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'No students yet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Text(
               'Tap + to add your first student.',
@@ -111,7 +127,9 @@ class _StudentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final roleLabel = student.roles.map((r) => r == Role.lead ? 'Lead' : 'Follow').join(' / ');
+    final roleLabel = student.roles
+        .map((r) => r == Role.lead ? 'Lead' : 'Follow')
+        .join(' / ');
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final avatarColor = isDark ? AppTheme.tealDark : AppTheme.teal;
 
@@ -122,15 +140,17 @@ class _StudentTile extends StatelessWidget {
           : null,
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: avatarColor.withValues(alpha: isArchived ? 0.08 : (isDark ? 0.25 : 0.15)),
+          backgroundColor: avatarColor.withValues(
+            alpha: isArchived ? 0.08 : (isDark ? 0.25 : 0.15),
+          ),
           foregroundColor: isArchived ? Colors.grey.shade500 : avatarColor,
-          child: Text(student.name.isNotEmpty ? student.name[0].toUpperCase() : '?'),
+          child: Text(
+            student.name.isNotEmpty ? student.name[0].toUpperCase() : '?',
+          ),
         ),
         title: Text(
           student.name,
-          style: isArchived
-              ? TextStyle(color: Colors.grey.shade500)
-              : null,
+          style: isArchived ? TextStyle(color: Colors.grey.shade500) : null,
         ),
         subtitle: Text(
           roleLabel.isEmpty ? 'No role set' : roleLabel,
@@ -146,16 +166,19 @@ class _StudentTile extends StatelessWidget {
                 color: Colors.grey.shade500,
               ),
               tooltip: isArchived ? 'Unarchive' : 'Archive',
-              onPressed: () => context
-                  .read<AppState>()
-                  .setStudentArchived(student.id, archived: !isArchived),
+              onPressed: () => context.read<AppState>().setStudentArchived(
+                student.id,
+                archived: !isArchived,
+              ),
             ),
             const Icon(Icons.chevron_right),
           ],
         ),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => StudentDetailScreen(studentId: student.id)),
+          MaterialPageRoute(
+            builder: (_) => StudentDetailScreen(studentId: student.id),
+          ),
         ),
       ),
     );
@@ -191,15 +214,12 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
     final name = _nameController.text.trim();
     if (name.isEmpty || _roles.isEmpty) return;
 
-    final id = '${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_${DateTime.now().millisecondsSinceEpoch.toRadixString(36).substring(6)}';
+    final id =
+        '${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_${DateTime.now().millisecondsSinceEpoch.toRadixString(36).substring(6)}';
 
-    context.read<AppState>().addStudent(Student(
-          id: id,
-          name: name,
-          roles: _roles,
-          bpm: {},
-          moves: {},
-        ));
+    context.read<AppState>().addStudent(
+      Student(id: id, name: name, roles: _roles, bpm: {}, moves: {}),
+    );
     Navigator.pop(context);
   }
 
@@ -259,10 +279,7 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
             ],
           ),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _save,
-            child: const Text('Add student'),
-          ),
+          FilledButton(onPressed: _save, child: const Text('Add student')),
         ],
       ),
     );

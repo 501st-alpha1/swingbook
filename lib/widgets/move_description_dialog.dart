@@ -18,7 +18,8 @@ void showMovePopup(
   Move move,
   Map<String, Set<Role>> sessionRoles, {
   Map<String, Map<String, int>> sessionExposureDeltas = const {},
-  void Function(String moveId, List<String> studentIds, int delta)? onExposureAdjusted,
+  void Function(String moveId, List<String> studentIds, int delta)?
+  onExposureAdjusted,
   Set<String> queuedMoveIds = const {},
   ValueChanged<String>? onToggleQueue,
 }) {

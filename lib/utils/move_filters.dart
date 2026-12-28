@@ -41,7 +41,8 @@ final List<MoveFilter> allMoveFilters = [
   MoveFilter(
     id: 'hide_mastered_by_all',
     label: 'Hide moves everyone has mastered',
-    description: 'Hides a move from a section if every attendee shown there is at "Owns it" for it.',
+    description:
+        'Hides a move from a section if every attendee shown there is at "Owns it" for it.',
     shouldHide: (move, attendees, role) {
       return attendees.every(
         (s) => s.progressFor(move.id, role).level == ProficiencyLevel.ownsIt,
@@ -51,7 +52,8 @@ final List<MoveFilter> allMoveFilters = [
   MoveFilter(
     id: 'hide_practiced_today',
     label: 'Hide moves practiced today',
-    description: 'Hides a move if every attendee shown has already logged a practice session for it today.',
+    description:
+        'Hides a move if every attendee shown has already logged a practice session for it today.',
     shouldHide: (move, attendees, role) {
       final today = DateTime.now().toIso8601String().substring(0, 10);
       return attendees.every(

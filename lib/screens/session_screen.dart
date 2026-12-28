@@ -106,10 +106,17 @@ class _AttendeePicker extends StatelessWidget {
                 final student = sorted[i];
                 final assignedRoles = sessionRoles[student.id] ?? {};
                 final isDark = Theme.of(context).brightness == Brightness.dark;
-                final highlightColor = isDark ? AppTheme.goldDark : AppTheme.gold;
+                final highlightColor = isDark
+                    ? AppTheme.goldDark
+                    : AppTheme.gold;
                 return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  color: assignedRoles.isNotEmpty ? highlightColor.withValues(alpha: isDark ? 0.2 : 0.15) : null,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  color: assignedRoles.isNotEmpty
+                      ? highlightColor.withValues(alpha: isDark ? 0.2 : 0.15)
+                      : null,
                   child: ListTile(
                     title: Text(student.name),
                     trailing: _RoleToggle(
@@ -128,7 +135,9 @@ class _AttendeePicker extends StatelessWidget {
             onPressed: onStart,
             icon: const Icon(Icons.play_arrow),
             label: Text(
-              sessionRoles.isEmpty ? 'Assign roles to start' : 'Start session (${sessionRoles.length})',
+              sessionRoles.isEmpty
+                  ? 'Assign roles to start'
+                  : 'Start session (${sessionRoles.length})',
             ),
           ),
         ),
@@ -152,12 +161,15 @@ class _RoleToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final availableRoles = student.roles.toList()..sort((a, b) => a.name.compareTo(b.name));
+    final availableRoles = student.roles.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
 
     if (availableRoles.isEmpty) {
       return Text(
         'No roles set',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: Colors.grey),
       );
     }
 
@@ -199,7 +211,8 @@ class _SessionGrid extends StatelessWidget {
   final ValueChanged<String> onSortChanged;
   // studentId -> moveId -> net exposure delta for this session
   final Map<String, Map<String, int>> sessionExposureDeltas;
-  final void Function(String moveId, List<String> studentIds, int delta) onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)
+  onExposureAdjusted;
   final Set<String> queuedMoveIds;
   final bool queueFilterActive;
   final ValueChanged<String> onToggleQueue;
@@ -230,11 +243,26 @@ class _SessionGrid extends StatelessWidget {
     leads.sort((a, b) => a.name.compareTo(b.name));
     follows.sort((a, b) => a.name.compareTo(b.name));
 
-    final activeFilters = allMoveFilters.where((f) => activeFilterIds.contains(f.id)).toList();
-    final leadMoves = _sortedFilteredMoves(moves, leads, Role.lead, activeFilters, activeSortId);
-    final followMoves = _sortedFilteredMoves(moves, follows, Role.follow, activeFilters, activeSortId);
+    final activeFilters = allMoveFilters
+        .where((f) => activeFilterIds.contains(f.id))
+        .toList();
+    final leadMoves = _sortedFilteredMoves(
+      moves,
+      leads,
+      Role.lead,
+      activeFilters,
+      activeSortId,
+    );
+    final followMoves = _sortedFilteredMoves(
+      moves,
+      follows,
+      Role.follow,
+      activeFilters,
+      activeSortId,
+    );
 
-    final hasActiveOptions = activeFilterIds.isNotEmpty ||
+    final hasActiveOptions =
+        activeFilterIds.isNotEmpty ||
         activeSortId != defaultSessionSortId ||
         queueFilterActive;
 
@@ -269,40 +297,40 @@ class _SessionGrid extends StatelessWidget {
       body: moves.isEmpty && queueFilterActive
           ? const _AllFilteredNotice()
           : moves.isEmpty
-              ? const Center(child: Text('No moves in catalog yet.'))
-              : CustomScrollView(
-                  slivers: [
-                    if (leads.isNotEmpty)
-                      if (leadMoves.isEmpty)
-                        const SliverToBoxAdapter(child: _AllFilteredNotice())
-                      else
-                        _GridSection(
-                          moves: leadMoves,
-                          attendees: leads,
-                          role: Role.lead,
-                          sessionRoles: sessionRoles,
-                          sessionExposureDeltas: sessionExposureDeltas,
-                          onExposureAdjusted: onExposureAdjusted,
-                          queuedMoveIds: queuedMoveIds,
-                          onToggleQueue: onToggleQueue,
-                        ),
-                    if (follows.isNotEmpty)
-                      if (followMoves.isEmpty)
-                        const SliverToBoxAdapter(child: _AllFilteredNotice())
-                      else
-                        _GridSection(
-                          moves: followMoves,
-                          attendees: follows,
-                          role: Role.follow,
-                          sessionRoles: sessionRoles,
-                          sessionExposureDeltas: sessionExposureDeltas,
-                          onExposureAdjusted: onExposureAdjusted,
-                          queuedMoveIds: queuedMoveIds,
-                          onToggleQueue: onToggleQueue,
-                        ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 88)),
-                  ],
-                ),
+          ? const Center(child: Text('No moves in catalog yet.'))
+          : CustomScrollView(
+              slivers: [
+                if (leads.isNotEmpty)
+                  if (leadMoves.isEmpty)
+                    const SliverToBoxAdapter(child: _AllFilteredNotice())
+                  else
+                    _GridSection(
+                      moves: leadMoves,
+                      attendees: leads,
+                      role: Role.lead,
+                      sessionRoles: sessionRoles,
+                      sessionExposureDeltas: sessionExposureDeltas,
+                      onExposureAdjusted: onExposureAdjusted,
+                      queuedMoveIds: queuedMoveIds,
+                      onToggleQueue: onToggleQueue,
+                    ),
+                if (follows.isNotEmpty)
+                  if (followMoves.isEmpty)
+                    const SliverToBoxAdapter(child: _AllFilteredNotice())
+                  else
+                    _GridSection(
+                      moves: followMoves,
+                      attendees: follows,
+                      role: Role.follow,
+                      sessionRoles: sessionRoles,
+                      sessionExposureDeltas: sessionExposureDeltas,
+                      onExposureAdjusted: onExposureAdjusted,
+                      queuedMoveIds: queuedMoveIds,
+                      onToggleQueue: onToggleQueue,
+                    ),
+                const SliverToBoxAdapter(child: SizedBox(height: 88)),
+              ],
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showQuickAddMove(context),
         icon: const Icon(Icons.add),
@@ -332,7 +360,8 @@ List<Move> _sortedFilteredMoves(
     }).toList();
   }
   if (attendees.isNotEmpty) {
-    result = [...result]..sort(sessionSortComparator(activeSortId, attendees, role));
+    result = [...result]
+      ..sort(sessionSortComparator(activeSortId, attendees, role));
   }
   return result;
 }
@@ -346,7 +375,9 @@ class _AllFilteredNotice extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Text(
         'All moves are hidden by your current filters.',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
       ),
     );
   }
@@ -431,24 +462,32 @@ class _SortFilterSheetState extends State<_SortFilterSheet> {
             children: [
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text('Sort', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text(
+                  'Sort',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
               ),
-              ...allSessionSorts.map((sort) => RadioListTile<String>(
-                    title: Text(sort.label),
-                    value: sort.id,
-                    groupValue: _sortId,
-                    selected: sort.id == _sortId,
-                    onChanged: (id) {
-                      if (id != null) {
-                        setState(() => _sortId = id);
-                        widget.onSortChanged(id);
-                      }
-                    },
-                  )),
+              ...allSessionSorts.map(
+                (sort) => RadioListTile<String>(
+                  title: Text(sort.label),
+                  value: sort.id,
+                  groupValue: _sortId,
+                  selected: sort.id == _sortId,
+                  onChanged: (id) {
+                    if (id != null) {
+                      setState(() => _sortId = id);
+                      widget.onSortChanged(id);
+                    }
+                  },
+                ),
+              ),
               const Divider(),
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: Text('Filter', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text(
+                  'Filter',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
               ),
               SwitchListTile(
                 title: const Text('Show queued moves only'),
@@ -486,7 +525,6 @@ class _SortFilterSheetState extends State<_SortFilterSheet> {
   }
 }
 
-
 /// One sticky section of the session grid: a pinned attendee-name header
 /// row (with the role label in its corner cell) followed by a list of move
 /// rows, all sharing one section-local horizontal scroll position. Built as
@@ -510,7 +548,8 @@ class _GridSection extends StatefulWidget {
   final Role role;
   final Map<String, Set<Role>> sessionRoles;
   final Map<String, Map<String, int>> sessionExposureDeltas;
-  final void Function(String moveId, List<String> studentIds, int delta) onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)
+  onExposureAdjusted;
   final Set<String> queuedMoveIds;
   final ValueChanged<String> onToggleQueue;
 
@@ -564,27 +603,24 @@ class _GridSectionState extends State<_GridSection> {
           ),
         ),
         SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final move = moves[index];
-              return _MoveRow(
-                key: ValueKey(move.id),
-                move: move,
-                role: role,
-                attendees: attendees,
-                scrollGroup: _scrollGroup,
-                nameColWidth: _nameColWidth,
-                cellWidth: _cellWidth,
-                rowHeight: _rowHeight,
-                sessionRoles: widget.sessionRoles,
-                sessionExposureDeltas: widget.sessionExposureDeltas,
-                onExposureAdjusted: widget.onExposureAdjusted,
-                queuedMoveIds: widget.queuedMoveIds,
-                onToggleQueue: widget.onToggleQueue,
-              );
-            },
-            childCount: moves.length,
-          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final move = moves[index];
+            return _MoveRow(
+              key: ValueKey(move.id),
+              move: move,
+              role: role,
+              attendees: attendees,
+              scrollGroup: _scrollGroup,
+              nameColWidth: _nameColWidth,
+              cellWidth: _cellWidth,
+              rowHeight: _rowHeight,
+              sessionRoles: widget.sessionRoles,
+              sessionExposureDeltas: widget.sessionExposureDeltas,
+              onExposureAdjusted: widget.onExposureAdjusted,
+              queuedMoveIds: widget.queuedMoveIds,
+              onToggleQueue: widget.onToggleQueue,
+            );
+          }, childCount: moves.length),
         ),
       ],
     );
@@ -622,7 +658,8 @@ class _MoveRow extends StatefulWidget {
   final double rowHeight;
   final Map<String, Set<Role>> sessionRoles;
   final Map<String, Map<String, int>> sessionExposureDeltas;
-  final void Function(String moveId, List<String> studentIds, int delta) onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)
+  onExposureAdjusted;
   final Set<String> queuedMoveIds;
   final ValueChanged<String> onToggleQueue;
 
@@ -676,7 +713,8 @@ class _MoveRowState extends State<_MoveRow> {
                 child: Row(
                   children: attendees.map((student) {
                     final progress = student.progressFor(move.id, role);
-                    final sessionDelta = widget.sessionExposureDeltas[student.id]?[move.id] ?? 0;
+                    final sessionDelta =
+                        widget.sessionExposureDeltas[student.id]?[move.id] ?? 0;
                     return SizedBox(
                       width: widget.cellWidth,
                       height: widget.rowHeight,
@@ -736,7 +774,11 @@ class _SectionHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => height + 1;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final theme = Theme.of(context);
     return Container(
       color: theme.scaffoldBackgroundColor,
@@ -753,7 +795,9 @@ class _SectionHeaderDelegate extends SliverPersistentHeaderDelegate {
                   child: Center(
                     child: Text(
                       role == Role.lead ? 'Lead' : 'Follow',
-                      style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -763,22 +807,30 @@ class _SectionHeaderDelegate extends SliverPersistentHeaderDelegate {
                     scrollDirection: Axis.horizontal,
                     physics: const ClampingScrollPhysics(),
                     child: Row(
-                      children: attendees.map((s) => SizedBox(
-                            width: cellWidth,
-                            height: height,
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
-                                child: Text(
-                                  s.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
+                      children: attendees
+                          .map(
+                            (s) => SizedBox(
+                              width: cellWidth,
+                              height: height,
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    s.name,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          )).toList(),
+                          )
+                          .toList(),
                     ),
                   ),
                 ),
@@ -825,7 +877,8 @@ class _MoveNameCell extends StatelessWidget {
   final double width;
   final Map<String, Set<Role>> sessionRoles;
   final Map<String, Map<String, int>> sessionExposureDeltas;
-  final void Function(String moveId, List<String> studentIds, int delta) onExposureAdjusted;
+  final void Function(String moveId, List<String> studentIds, int delta)
+  onExposureAdjusted;
   final Set<String> queuedMoveIds;
   final ValueChanged<String> onToggleQueue;
 
@@ -854,7 +907,10 @@ class _MoveNameCell extends StatelessWidget {
               width: isQueued ? 6 : 0,
               height: 6,
               margin: EdgeInsets.only(right: isQueued ? 4 : 0),
-              decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
             ),
             Expanded(
               child: InkWell(
@@ -875,13 +931,19 @@ class _MoveNameCell extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              decoration: move.hasDescription ? TextDecoration.underline : null,
-                              decorationStyle: TextDecorationStyle.dotted,
-                              decorationColor: Colors.grey.shade400,
-                            ),
+                          decoration: move.hasDescription
+                              ? TextDecoration.underline
+                              : null,
+                          decorationStyle: TextDecorationStyle.dotted,
+                          decorationColor: Colors.grey.shade400,
+                        ),
                       ),
                     ),
-                    Icon(Icons.info_outline, size: 12, color: Colors.grey.shade500),
+                    Icon(
+                      Icons.info_outline,
+                      size: 12,
+                      color: Colors.grey.shade500,
+                    ),
                   ],
                 ),
               ),
@@ -908,7 +970,11 @@ class _MoveNameCell extends StatelessWidget {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({required this.progress, required this.onTap, this.sessionDelta = 0});
+  const _Cell({
+    required this.progress,
+    required this.onTap,
+    this.sessionDelta = 0,
+  });
 
   final MoveProgress progress;
   final VoidCallback onTap;
@@ -953,7 +1019,9 @@ class _Cell extends StatelessWidget {
                       fontSize: 10,
                       color: level.index >= 3
                           ? textColor.withValues(alpha: 0.75)
-                          : (isDark ? AppTheme.onSurfaceDark.withValues(alpha: 0.6) : Colors.grey.shade600),
+                          : (isDark
+                                ? AppTheme.onSurfaceDark.withValues(alpha: 0.6)
+                                : Colors.grey.shade600),
                     ),
                   ),
               ],
@@ -971,7 +1039,11 @@ class _Cell extends StatelessWidget {
                 ),
                 child: Text(
                   sessionDelta > 0 ? '+$sessionDelta' : '$sessionDelta',
-                  style: const TextStyle(fontSize: 8, color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 8,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -1006,26 +1078,33 @@ void _showLevelPicker(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Text(
                 move.description!,
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+                style: Theme.of(
+                  ctx,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
               ),
             ),
           const SizedBox(height: 8),
-          ...ProficiencyLevel.values.map((level) => ListTile(
-                leading: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: AppTheme.levelColor(level.index, Theme.of(ctx).brightness),
-                    borderRadius: BorderRadius.circular(6),
+          ...ProficiencyLevel.values.map(
+            (level) => ListTile(
+              leading: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: AppTheme.levelColor(
+                    level.index,
+                    Theme.of(ctx).brightness,
                   ),
+                  borderRadius: BorderRadius.circular(6),
                 ),
-                title: Text(level.label),
-                trailing: level == current ? const Icon(Icons.check) : null,
-                onTap: () {
-                  ctx.read<AppState>().setLevel(student.id, move.id, role, level);
-                  Navigator.pop(ctx);
-                },
-              )),
+              ),
+              title: Text(level.label),
+              trailing: level == current ? const Icon(Icons.check) : null,
+              onTap: () {
+                ctx.read<AppState>().setLevel(student.id, move.id, role, level);
+                Navigator.pop(ctx);
+              },
+            ),
+          ),
         ],
       ),
     ),
@@ -1092,8 +1171,11 @@ void _showQuickAddMove(BuildContext context) {
               onPressed: () {
                 final name = nameController.text.trim();
                 if (name.isEmpty) return;
-                final id = '${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_${DateTime.now().millisecondsSinceEpoch.toRadixString(36).substring(6)}';
-                ctx.read<AppState>().addMove(Move(id: id, name: name, type: type, difficulty: difficulty));
+                final id =
+                    '${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_${DateTime.now().millisecondsSinceEpoch.toRadixString(36).substring(6)}';
+                ctx.read<AppState>().addMove(
+                  Move(id: id, name: name, type: type, difficulty: difficulty),
+                );
                 Navigator.pop(ctx);
               },
               child: const Text('Add & use in session'),
