@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -301,8 +303,21 @@ class AppState extends ChangeNotifier {
   bool _audioInitialized = false;
   bool _audioInitializing = false;
 
+  // Pause/resume fading
+  static const _fadeDuration = Duration(seconds: 1);
+  static const _fadeSteps = 20;
+  // Covers the fade-out plus the following fade-in, so playback is back at
+  // full volume by the time it reaches the point where pause was pressed.
+  static const _rewindOnPause = Duration(seconds: 2);
+
+  // Bumped to cancel whichever fade is currently running.
+  int _fadeGeneration = 0;
+  bool _isFadingOut = false;
+
   Song? get currentSong => _currentSong;
-  bool get isPlaying => _isPlaying;
+  // Report "paused" as soon as the fade-out starts, so the button responds
+  // immediately and a second tap resumes.
+  bool get isPlaying => _isPlaying && !_isFadingOut;
   AudioPlayer? get audioPlayer => _audioPlayer;
   bool get isAudioInitialized => _audioInitialized;
 
@@ -338,6 +353,12 @@ class AppState extends ChangeNotifier {
       // 4. Listen to state changes
       _audioPlayer!.playerStateStream.listen((state) {
         _isPlaying = state.playing;
+        // Paused from elsewhere (notification, headphones, phone call) in the
+        // middle of our fade-out: abandon the fade and restore the volume.
+        if (!state.playing && _isFadingOut) {
+          _cancelFade();
+          _audioPlayer!.setVolume(1);
+        }
         notifyListeners();
       });
 
@@ -354,6 +375,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cancelFade();
     _audioPlayer?.dispose();
     super.dispose();
   }
@@ -388,6 +410,10 @@ class AppState extends ChangeNotifier {
       }
 
       _currentSong = song;
+      // A new song starts immediately at full volume, with no fade.
+      _cancelFade();
+      await _audioPlayer!.pause();
+      await _audioPlayer!.setVolume(1);
       notifyListeners();
 
       // Create media item for background playback
@@ -420,16 +446,73 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Fades out, pauses, then rewinds a little so no music is lost.
   Future<void> pause() async {
-    if (_audioPlayer != null) {
-      await _audioPlayer!.pause();
+    final player = _audioPlayer;
+    if (player == null || !player.playing) return;
+
+    // Nothing audible left to fade once the song has finished.
+    if (player.processingState == ProcessingState.completed) {
+      _cancelFade();
+      await player.pause();
+      return;
     }
+
+    _isFadingOut = true;
+    notifyListeners();
+
+    // False means resume, stop or a new song took over during the fade.
+    if (!await _fadeVolume(0)) return;
+
+    final generation = _fadeGeneration;
+    _isFadingOut = false;
+    await player.pause();
+
+    final target = player.position - _rewindOnPause;
+    await player.seek(target.isNegative ? Duration.zero : target);
+
+    // Restore full volume so resuming from the notification (which bypasses
+    // resume() below) isn't silent.
+    if (generation == _fadeGeneration) await player.setVolume(1);
   }
 
+  /// Resumes with a fade-in. If called during a fade-out, fades back up from
+  /// the current volume without rewinding.
   Future<void> resume() async {
-    if (_audioPlayer != null && _currentSong != null) {
-      await _audioPlayer!.play();
+    final player = _audioPlayer;
+    if (player == null || _currentSong == null) return;
+
+    _cancelFade();
+
+    if (!player.playing) {
+      await player.setVolume(0);
+      // play() doesn't complete until playback next pauses or stops.
+      unawaited(player.play());
     }
+    notifyListeners();
+
+    await _fadeVolume(1);
+  }
+
+  void _cancelFade() {
+    _fadeGeneration++;
+    _isFadingOut = false;
+  }
+
+  /// Ramps the volume to [target] over [_fadeDuration]. Returns false if the
+  /// fade was cancelled or replaced before finishing.
+  Future<bool> _fadeVolume(double target) async {
+    final player = _audioPlayer!;
+    final generation = ++_fadeGeneration;
+    final start = player.volume;
+    final stepDuration = _fadeDuration ~/ _fadeSteps;
+
+    for (var step = 1; step <= _fadeSteps; step++) {
+      await Future.delayed(stepDuration);
+      if (generation != _fadeGeneration) return false;
+      await player.setVolume(start + (target - start) * step / _fadeSteps);
+    }
+    return generation == _fadeGeneration;
   }
 
   Future<void> togglePlayPause() async {
@@ -441,8 +524,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    _cancelFade();
     if (_audioPlayer != null) {
       await _audioPlayer!.stop();
+      await _audioPlayer!.setVolume(1);
     }
     _currentSong = null;
     notifyListeners();
